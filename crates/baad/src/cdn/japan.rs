@@ -1,3 +1,5 @@
+mod packing;
+
 use baad_shared::{
     BundlePatchPackInfo,
     JapanAddressable,
@@ -69,7 +71,8 @@ impl JapanCdn {
     pub async fn fetch_assets(&self) -> Result<BundlePatchPackInfo, CatalogError> {
         let platform = self.platform.as_ref().to_lowercase();
         let url = fconcat!("/"; self.catalog_url.as_str(), self.platform.patch_pack(), "BundlePackingInfo.bytes");
-        self.fetch_catalog(&url, &fconcat!(platform.as_str(), "/BundlePackingInfo.bytes")).await
+        let filename = fconcat!(platform.as_str(), "/BundlePackingInfo.bytes");
+        Ok(self.fetch_catalog::<packing::PackingCatalog>(&url, &filename).await?.0)
     }
 
     pub async fn fetch_table(&self) -> Result<TableCatalog, CatalogError> {
